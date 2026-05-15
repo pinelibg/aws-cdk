@@ -34,6 +34,13 @@ class VpcEndpointStack extends cdk.Stack {
         resources: ['*'],
       }));
 
+    // Add a gateway endpoint with ipAddressType and dnsRecordIpType
+    vpc.addGatewayEndpoint('S3ExpressEndpoint', {
+      service: ec2.GatewayVpcEndpointAwsService.S3_EXPRESS,
+      ipAddressType: ec2.VpcEndpointIpAddressType.IPV4,
+      dnsRecordIpType: ec2.VpcEndpointDnsRecordIpType.IPV4,
+    });
+
     // Add an interface endpoint
     vpc.addInterfaceEndpoint('EcrDockerEndpoint', {
       service: ec2.InterfaceVpcEndpointAwsService.ECR_DOCKER,
