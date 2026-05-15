@@ -489,6 +489,51 @@
     }
    }
   },
+  "MyVpcS3ExpressEndpointAEEEE272": {
+   "Type": "AWS::EC2::VPCEndpoint",
+   "Properties": {
+    "DnsOptions": {
+     "DnsRecordIpType": "ipv4"
+    },
+    "IpAddressType": "ipv4",
+    "RouteTableIds": [
+     {
+      "Ref": "MyVpcPrivateSubnet1RouteTable8819E6E2"
+     },
+     {
+      "Ref": "MyVpcPrivateSubnet2RouteTableCEDCEECE"
+     },
+     {
+      "Ref": "MyVpcPublicSubnet1RouteTableC46AB2F4"
+     },
+     {
+      "Ref": "MyVpcPublicSubnet2RouteTable1DF17386"
+     }
+    ],
+    "ServiceName": {
+     "Fn::Join": [
+      "",
+      [
+       "com.amazonaws.",
+       {
+        "Ref": "AWS::Region"
+       },
+       ".s3express"
+      ]
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "aws-cdk-ec2-vpc-endpoint/MyVpc"
+     }
+    ],
+    "VpcEndpointType": "Gateway",
+    "VpcId": {
+     "Ref": "MyVpcF9F0CA6F"
+    }
+   }
+  },
   "MyVpcEcrDockerEndpointSecurityGroup47BB9CC1": {
    "Type": "AWS::EC2::SecurityGroup",
    "Properties": {
