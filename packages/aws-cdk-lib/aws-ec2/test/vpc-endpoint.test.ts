@@ -164,6 +164,74 @@ describe('vpc endpoint', () => {
       }))).toThrow(/`Principal`/);
     });
 
+    test('add an endpoint to a vpc and check that by default the properties are absent', () => {
+      // GIVEN
+      const stack = new Stack();
+      const vpc = new Vpc(stack, 'VpcNetwork');
+
+      // WHEN
+      vpc.addGatewayEndpoint('S3', {
+        service: GatewayVpcEndpointAwsService.S3,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCEndpoint', {
+        ServiceName: {
+          'Fn::Join': [
+            '',
+            [
+              'com.amazonaws.',
+              {
+                Ref: 'AWS::Region',
+              },
+              '.s3',
+            ],
+          ],
+        },
+        VpcId: {
+          Ref: 'VpcNetworkB258E83A',
+        },
+        IpAddressType: Match.absent(),
+        DnsOptions: Match.absent(),
+        VpcEndpointType: 'Gateway',
+      });
+    });
+
+    test('check ipAddressType and dnsOptions are present when specified', () => {
+      // GIVEN
+      const stack = new Stack();
+      const vpc = new Vpc(stack, 'VpcNetwork');
+
+      // WHEN
+      vpc.addGatewayEndpoint('S3', {
+        service: GatewayVpcEndpointAwsService.S3,
+        ipAddressType: VpcEndpointIpAddressType.DUALSTACK,
+        dnsRecordIpType: VpcEndpointDnsRecordIpType.DUALSTACK,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCEndpoint', {
+        ServiceName: {
+          'Fn::Join': [
+            '',
+            [
+              'com.amazonaws.',
+              {
+                Ref: 'AWS::Region',
+              },
+              '.s3',
+            ],
+          ],
+        },
+        VpcId: {
+          Ref: 'VpcNetworkB258E83A',
+        },
+        IpAddressType: VpcEndpointIpAddressType.DUALSTACK,
+        DnsOptions: { DnsRecordIpType: VpcEndpointDnsRecordIpType.DUALSTACK },
+        VpcEndpointType: 'Gateway',
+      });
+    });
+
     test('import/export', () => {
       // GIVEN
       const stack2 = new Stack();
