@@ -164,42 +164,6 @@ describe('vpc endpoint', () => {
       }))).toThrow(/`Principal`/);
     });
 
-    test('add an endpoint to a vpc and check that by default the properties are absent', () => {
-      // GIVEN
-      const stack = new Stack();
-      const vpc = new Vpc(stack, 'VpcNetwork');
-
-      // WHEN
-      vpc.addInterfaceEndpoint('EcrDocker', {
-        service: InterfaceVpcEndpointAwsService.ECR_DOCKER,
-      });
-
-      // THEN
-      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCEndpoint', {
-        IpAddressType: Match.absent(),
-        DnsOptions: Match.absent(),
-      });
-    });
-
-    test('check ipAddressType and dnsOptions are present when specified', () => {
-      // GIVEN
-      const stack = new Stack();
-      const vpc = new Vpc(stack, 'VpcNetwork');
-
-      // WHEN
-      vpc.addInterfaceEndpoint('EcrDocker', {
-        service: InterfaceVpcEndpointAwsService.ECR_DOCKER,
-        ipAddressType: VpcEndpointIpAddressType.DUALSTACK,
-        dnsRecordIpType: VpcEndpointDnsRecordIpType.DUALSTACK,
-      });
-
-      // THEN
-      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCEndpoint', {
-        IpAddressType: VpcEndpointIpAddressType.DUALSTACK,
-        DnsOptions: { DnsRecordIpType: VpcEndpointDnsRecordIpType.DUALSTACK },
-      });
-    });
-
     test('import/export', () => {
       // GIVEN
       const stack2 = new Stack();
@@ -323,6 +287,42 @@ describe('vpc endpoint', () => {
             subnetFilters: [SubnetFilter.byIds(['1234'])],
           },
         });
+      });
+    });
+
+    test('add an endpoint to a vpc and check that by default the properties are absent', () => {
+      // GIVEN
+      const stack = new Stack();
+      const vpc = new Vpc(stack, 'VpcNetwork');
+
+      // WHEN
+      vpc.addInterfaceEndpoint('EcrDocker', {
+        service: InterfaceVpcEndpointAwsService.ECR_DOCKER,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCEndpoint', {
+        IpAddressType: Match.absent(),
+        DnsOptions: Match.absent(),
+      });
+    });
+
+    test('check ipAddressType and dnsOptions are present when specified', () => {
+      // GIVEN
+      const stack = new Stack();
+      const vpc = new Vpc(stack, 'VpcNetwork');
+
+      // WHEN
+      vpc.addInterfaceEndpoint('EcrDocker', {
+        service: InterfaceVpcEndpointAwsService.ECR_DOCKER,
+        ipAddressType: VpcEndpointIpAddressType.DUALSTACK,
+        dnsRecordIpType: VpcEndpointDnsRecordIpType.DUALSTACK,
+      });
+
+      // THEN
+      Template.fromStack(stack).hasResourceProperties('AWS::EC2::VPCEndpoint', {
+        IpAddressType: VpcEndpointIpAddressType.DUALSTACK,
+        DnsOptions: { DnsRecordIpType: VpcEndpointDnsRecordIpType.DUALSTACK },
       });
     });
 
